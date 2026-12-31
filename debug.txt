@@ -1,0 +1,108 @@
+$ cargo ndk -t arm64-v8a -o ./jniLibs build --release
+    Building arm64-v8a (aarch64-linux-android)
+  Downloaded libc v0.2.192
+  Downloaded android_system_properties v0.1.7
+  Downloaded 2 crates (852.9KiB) in 1.29s
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling semver v1.0.28
+   Compiling libc v0.2.192
+   Compiling rustc_version v0.4.1
+   Compiling simdutf8 v0.1.5
+   Compiling thiserror v2.0.28
+   Compiling jni-macros v0.22.5
+   Compiling simd_cesu8 v1.2.1
+   Compiling jni v0.22.5
+   Compiling log v0.4.35
+   Compiling syn v3.0.14
+   Compiling syn v2.0.119
+   Compiling cfg-if v1.0.5
+   Compiling android_system_properties v0.1.7
+   Compiling thiserror-impl v2.0.28
+   Compiling jni-sys-macros v0.4.1
+   Compiling jni-sys v0.4.1
+   Compiling hello_rust v0.1.0 (/home/netra/projects/rust-android/hello_rust)
+error[E0425]: cannot find type `JObject` in this scope
+  --> src/lib.rs:24:13
+   |
+24 |     _class: JObject,
+   |             ^^^^^^^ not found in this scope
+
+warning: unused import: `jni::objects::JClass`
+  --> src/lib.rs:18:5
+   |
+18 | use jni::objects::JClass;
+   |     ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error: unsafe attribute used without unsafe
+  --> src/lib.rs:21:3
+   |
+21 | #[no_mangle]
+   |   ^^^^^^^^^ usage of unsafe attribute
+   |
+help: wrap the attribute in `unsafe(...)`
+   |
+21 | #[unsafe(no_mangle)]
+   |   +++++++         +
+
+warning: use of deprecated type alias `jni::JNIEnv`: Since 0.22, `JNIEnv` has been split into `Env` and `EnvUnowned`
+         
+         - `EnvUnowned` is FFI safe and can be accepted as an argument for native methods
+         - `Env` is what provides the full JNI environment API and is not FFI safe.
+         
+         To remain safe by default, `jni::JNIEnv` is now an alias for `EnvUnowned` (which is FFI safe).
+         
+         Use `EnvUnowned` to capture a raw `jni_sys::JNIEnv` pointer in native methods, like:
+         `pub extern "system" fn Java_HelloWorld_hello<'frame>(unowned_env: EnvUnowned<'frame>, ...)`
+         Then use `unowned_env.with_env()` to upgrade it to an `Env` reference.
+         
+         Most of the time you should temporarily acquire a `Env` reference using:
+         - `JavaVM::attach_current_thread` (preferred) or `JavaVM::attach_current_thread_for_scope`
+         - `JavaVM::with_env` (if certain that the thread is already attached)
+         - `UnownedEnv::with_env()` in native methods
+         
+         When migrating to 0.22, if you have a mixture of FFI/non-FFI usage of JNIEnv then err on the side
+         of renaming `JNIEnv` to `EnvUnowned` because that's safe for FFI and for non-FFI usage there will be
+         clear compiler errors if trying to access the real `Env` API through the `EnvUnowned` type.
+         
+  --> src/lib.rs:17:10
+   |
+17 | use jni::JNIEnv;
+   |          ^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated type alias `jni::JNIEnv`: Since 0.22, `JNIEnv` has been split into `Env` and `EnvUnowned`
+         
+         - `EnvUnowned` is FFI safe and can be accepted as an argument for native methods
+         - `Env` is what provides the full JNI environment API and is not FFI safe.
+         
+         To remain safe by default, `jni::JNIEnv` is now an alias for `EnvUnowned` (which is FFI safe).
+         
+         Use `EnvUnowned` to capture a raw `jni_sys::JNIEnv` pointer in native methods, like:
+         `pub extern "system" fn Java_HelloWorld_hello<'frame>(unowned_env: EnvUnowned<'frame>, ...)`
+         Then use `unowned_env.with_env()` to upgrade it to an `Env` reference.
+         
+         Most of the time you should temporarily acquire a `Env` reference using:
+         - `JavaVM::attach_current_thread` (preferred) or `JavaVM::attach_current_thread_for_scope`
+         - `JavaVM::with_env` (if certain that the thread is already attached)
+         - `UnownedEnv::with_env()` in native methods
+         
+         When migrating to 0.22, if you have a mixture of FFI/non-FFI usage of JNIEnv then err on the side
+         of renaming `JNIEnv` to `EnvUnowned` because that's safe for FFI and for non-FFI usage there will be
+         clear compiler errors if trying to access the real `Env` API through the `EnvUnowned` type.
+         
+  --> src/lib.rs:23:11
+   |
+23 |     _end: JNIEnv,
+   |           ^^^^^^
+
+For more information about this error, try `rustc --explain E0425`.
+warning: `hello_rust` (lib) generated 3 warnings
+error: could not compile `hello_rust` (lib) due to 2 previous errors; 3 warnings emitted
+note: If the build failed due to a missing target, you can run this command:
+note: 
+note:     rustup target install aarch64-linux-android
