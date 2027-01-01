@@ -1,0 +1,121 @@
+$ find . -maxdepth 4 -type f | sort
+./AndroidManifest.xml
+./bin/Release/net10.0-android/com.companyname.PawForge.aab
+./bin/Release/net10.0-android/com.companyname.PawForge-Signed.aab
+./bin/Release/net10.0-android/com.companyname.PawForge-Signed.apk
+./bin/Release/net10.0-android/PawForge.dll
+./bin/Release/net10.0-android/PawForge.pdb
+./bin/Release/net10.0-android/PawForge.runtimeconfig.json
+./bin/Release/net10.0-android/PawForge.xml
+./Core/LinuxInstaller.cs
+./Core/LinuxProcess.cs
+./Core/ProotManager.cs
+./MainActivity.cs
+./obj/Debug/net10.0-android/ld.libxamarin-app.arm64-v8a.rsp
+./obj/Debug/net10.0-android/ld.libxamarin-app.x86_64.rsp
+./obj/Debug/net10.0-android/PawForge.assets.cache
+./obj/Debug/net10.0-android/PawForge.csproj.FileListAbsolute.txt
+./obj/Debug/net10.0-android/PawForge.GlobalUsings.g.cs
+./obj/PawForge.csproj.nuget.dgspec.json
+./obj/PawForge.csproj.nuget.g.props
+./obj/PawForge.csproj.nuget.g.targets
+./obj/project.assets.json
+./obj/project.nuget.cache
+./obj/Release/net10.0-android/acw-map.txt
+./obj/Release/net10.0-android/adb.props
+./obj/Release/net10.0-android/android_debug_keystore.flag
+./obj/Release/net10.0-android/AndroidManifest.xml
+./obj/Release/net10.0-android/_AndroidResolvedResources.hash
+./obj/Release/net10.0-android/build.props
+./obj/Release/net10.0-android/case_map.txt
+./obj/Release/net10.0-android/_CompileBindingJava.FileList.txt
+./obj/Release/net10.0-android/_CompileJava.FileList.txt
+./obj/Release/net10.0-android/customview-map.txt
+./obj/Release/net10.0-android/__environment__.txt
+./obj/Release/net10.0-android/ld.libxamarin-app.arm64-v8a.rsp
+./obj/Release/net10.0-android/ld.libxamarin-app.x86_64.rsp
+./obj/Release/net10.0-android/libraryimports.cache
+./obj/Release/net10.0-android/libraryprojectimports.cache
+./obj/Release/net10.0-android/__Microsoft.Android.Resource.Designer.cs
+./obj/Release/net10.0-android/_Microsoft.Android.Resource.Designer.dll
+./obj/Release/net10.0-android/.NETCoreApp,Version=v10.0.AssemblyAttributes.cs
+./obj/Release/net10.0-android/PawForge.AssemblyInfo.cs
+./obj/Release/net10.0-android/PawForge.AssemblyInfoInputs.cache
+./obj/Release/net10.0-android/PawForge.assets.cache
+./obj/Release/net10.0-android/PawForge.csproj.CoreCompileInputs.cache
+./obj/Release/net10.0-android/PawForge.csproj.FileListAbsolute.txt
+./obj/Release/net10.0-android/PawForge.dll
+./obj/Release/net10.0-android/PawForge.GeneratedMSBuildEditorConfig.editorconfig
+./obj/Release/net10.0-android/PawForge.genruntimeconfig.cache
+./obj/Release/net10.0-android/PawForge.GlobalUsings.g.cs
+./obj/Release/net10.0-android/PawForge.pdb
+./obj/Release/net10.0-android/PawForge.runtimeconfig.json.bin
+./obj/Release/net10.0-android/R.cs.flag
+./obj/Release/net10.0-android/res.flag
+./obj/Release/net10.0-android/resolvedassemblies.hash
+./obj/Release/net10.0-android/R.txt
+./obj/Release/net10.0-android/static.flag
+./PawForge.csproj
+./Resources/AboutResources.txt
+./Resources/layout/activity_main.xml
+./Resources/mipmap-anydpi-v26/appicon_round.xml
+./Resources/mipmap-anydpi-v26/appicon.xml
+./Resources/mipmap-hdpi/appicon_background.png
+./Resources/mipmap-hdpi/appicon_foreground.png
+./Resources/mipmap-hdpi/appicon.png
+./Resources/mipmap-mdpi/appicon_background.png
+./Resources/mipmap-mdpi/appicon_foreground.png
+./Resources/mipmap-mdpi/appicon.png
+./Resources/mipmap-xhdpi/appicon_background.png
+./Resources/mipmap-xhdpi/appicon_foreground.png
+./Resources/mipmap-xhdpi/appicon.png
+./Resources/mipmap-xxhdpi/appicon_background.png
+./Resources/mipmap-xxhdpi/appicon_foreground.png
+./Resources/mipmap-xxhdpi/appicon.png
+./Resources/mipmap-xxxhdpi/appicon_background.png
+./Resources/mipmap-xxxhdpi/appicon_foreground.png
+./Resources/mipmap-xxxhdpi/appicon.png
+./Resources/values/ic_launcher_background.xml
+./Resources/values/strings.xml
+
+$ cat PawForge.csproj
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationId>com.companyname.PawForge</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <!--
+      Enables trim analyzers and full trimming during Release mode.
+      To learn more, see: https://learn.microsoft.com/dotnet/core/deploying/trimming/trimming-options#trimming-granularity
+    -->
+    <TrimMode>full</TrimMode>
+  </PropertyGroup>
+</Project>
+
+$ cat MainActivity.cs
+namespace PawForge;
+
+[Activity(Label = "@string/app_name", MainLauncher = true)]
+public class MainActivity : Activity
+{
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+
+        // Set our view from the "main" layout resource
+        SetContentView(Resource.Layout.activity_main);
+    }
+}
+
+$cat AndroidManifest.xmll
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:allowBackup="true" android:icon="@mipmap/appicon" android:label="@string/app_name" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true">
+  </application>
+  <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
