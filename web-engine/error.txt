@@ -1,0 +1,123 @@
+$ head -100 node_modules/electron/install.js
+#!/usr/bin/env node
+
+const { downloadArtifact } = require('@electron/get');
+
+const childProcess = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const { version } = require('./package');
+
+const platformPath = getPlatformPath();
+
+if (isInstalled()) {
+  process.exit(0);
+}
+
+const platform = process.env.ELECTRON_INSTALL_PLATFORM || process.env.npm_config_platform || process.platform;
+let arch = process.env.ELECTRON_INSTALL_ARCH || process.env.npm_config_arch || process.arch;
+
+if (
+  platform === 'darwin' &&
+  process.platform === 'darwin' &&
+  arch === 'x64' &&
+  process.env.npm_config_arch === undefined
+) {
+  // When downloading for macOS ON macOS and we think we need x64 we should
+  // check if we're running under rosetta and download the arm64 version if appropriate
+  try {
+    const output = childProcess.execSync('sysctl -in sysctl.proc_translated');
+    if (output.toString().trim() === '1') {
+      arch = 'arm64';
+    }
+  } catch {
+    // Ignore failure
+  }
+}
+
+// downloads if not cached
+downloadArtifact({
+  version,
+  artifactName: 'electron',
+  force: process.env.force_no_cache === 'true',
+  cacheRoot: process.env.electron_config_cache,
+  checksums:
+    process.env.electron_use_remote_checksums || process.env.npm_config_electron_use_remote_checksums
+      ? undefined
+      : require('./checksums.json'),
+  platform,
+  arch
+})
+  .then(extractFile)
+  .catch((err) => {
+    console.error(err.stack);
+    process.exit(1);
+  });
+
+function isInstalled() {
+  try {
+    if (fs.readFileSync(path.join(__dirname, 'dist', 'version'), 'utf-8').replace(/^v/, '') !== version) {
+      return false;
+    }
+
+    if (fs.readFileSync(path.join(__dirname, 'path.txt'), 'utf-8') !== platformPath) {
+      return false;
+    }
+  } catch {
+    return false;
+  }
+
+  const electronPath = process.env.ELECTRON_OVERRIDE_DIST_PATH || path.join(__dirname, 'dist', platformPath);
+
+  return fs.existsSync(electronPath);
+}
+
+// unzips and makes path.txt point at the correct executable
+function extractFile(zipPath) {
+  // Loaded here, not at the top of the file: the extractor has a native
+  // binding, and an OS policy can block its load (see electron/electron#52481).
+  // A lazy require keeps `isInstalled()` working in that case, so an
+  // already-installed dist does not need the extractor at all.
+  const { extract } = require('@electron-internal/extract-zip');
+
+  const distPath = process.env.ELECTRON_OVERRIDE_DIST_PATH || path.join(__dirname, 'dist');
+
+  return extract(zipPath, { dir: path.join(__dirname, 'dist') }).then(() => {
+    // If the zip contains an "electron.d.ts" file,
+    // move that up
+    const srcTypeDefPath = path.join(distPath, 'electron.d.ts');
+    const targetTypeDefPath = path.join(__dirname, 'electron.d.ts');
+    const hasTypeDefinitions = fs.existsSync(srcTypeDefPath);
+
+    if (hasTypeDefinitions) {
+      fs.renameSync(srcTypeDefPath, targetTypeDefPath);
+    }
+
+    // Write a "path.txt" file.
+    return fs.promises.writeFile(path.join(__dirname, 'path.txt'), platformPath);
+  });
+}
+
+
+$ node --trace-uncaught node_modules/electron/install.js
+Illegal instruction        (core dumped) node --trace-uncaught node_modules/electron/install.js
+
+
+$ lscpu | grep -E 'Model name|Architecture|Flags'
+Architecture:                            x86_64
+Model name:                              Intel(R) Core(TM) i5-3470 CPU @ 3.20GHz
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm cpuid_fault epb pti ssbd ibrs ibpb stibp tpr_shadow flexpriority ept vpid fsgsbase smep erms xsaveopt dtherm ida arat pln pts vnmi md_clear flush_l1d
+
+$ journalctl -k -b | grep -i -E 'invalid opcode|illegal instruction|trap'
+Jan 01 13:38:01 netra-H61S kernel: traps: libuv-worker[13757] trap invalid opcode ip:790ffcbabbbd sp:790ff87f4780 error:0 in index.linux-x64-gnu.node[84bbd,790ffcb2e000+8e000]
+Jan 01 13:38:01 netra-H61S kernel: traps: libuv-worker[13759] trap invalid opcode ip:790ffcbabbbd sp:790ff83f2780 error:0 in index.linux-x64-gnu.node[84bbd,790ffcb2e000+8e000]
+Jan 01 13:38:01 netra-H61S kernel: traps: libuv-worker[13758] trap invalid opcode ip:790ffcbabbbd sp:790ff85f3780 error:0 in index.linux-x64-gnu.node[84bbd,790ffcb2e000+8e000]
+Jan 01 13:41:38 netra-H61S kernel: traps: libuv-worker[13957] trap invalid opcode ip:7a65ec7a6bbd sp:7a65ec71e780 error:0 in index.linux-x64-gnu.node[84bbd,7a65ec729000+8e000]
+Jan 01 13:41:38 netra-H61S kernel: traps: libuv-worker[13959] trap invalid opcode ip:7a65ec7a6bbd sp:7a65ec31c780 error:0 in index.linux-x64-gnu.node[84bbd,7a65ec729000+8e000]
+Jan 01 13:41:38 netra-H61S kernel: traps: libuv-worker[13958] trap invalid opcode ip:7a65ec7a6bbd sp:7a65ec51d780 error:0 in index.linux-x64-gnu.node[84bbd,7a65ec729000+8e000]
+Jan 01 13:42:01 netra-H61S kernel: traps: libuv-worker[14018] trap invalid opcode ip:71524872bbbd sp:71520f5fa780 error:0 in index.linux-x64-gnu.node[84bbd,7152486ae000+8e000]
+Jan 01 13:46:25 netra-H61S kernel: traps: libuv-worker[14155] trap invalid opcode ip:7d6da47a4bbd sp:7d6da431a780 error:0 in index.linux-x64-gnu.node[84bbd,7d6da4727000+8e000]
+Jan 01 13:46:25 netra-H61S kernel: traps: libuv-worker[14156] trap invalid opcode ip:7d6da47a4bbd sp:7d6d6effa780 error:0 in index.linux-x64-gnu.node[84bbd,7d6da4727000+8e000]
+Jan 01 13:47:16 netra-H61S kernel: traps: libuv-worker[14209] trap invalid opcode ip:7a8b4412bbbd sp:7a8b403f4780 error:0 in index.linux-x64-gnu.node[84bbd,7a8b440ae000+8e000]
