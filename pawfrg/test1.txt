@@ -1,0 +1,23 @@
+$ tar -tzvf proot-android-aarch64.tar.gz
+drwxr-xr-x alex/alex         0 2023-06-24 00:44 root/
+drwxr-xr-x alex/alex         0 2023-06-24 00:44 root/libexec/
+drwxr-xr-x alex/alex         0 2023-06-24 00:44 root/libexec/proot/
+-rwxr-xr-x alex/alex      5876 2023-06-24 00:44 root/libexec/proot/loader32
+-rwxr-xr-x alex/alex      5560 2023-06-24 00:44 root/libexec/proot/loader
+drwxr-xr-x alex/alex         0 2023-06-24 00:44 root/bin/
+-rwxr-xr-x alex/alex    216744 2023-06-24 00:44 root/bin/proot-userland
+-rwxr-xr-x alex/alex    213368 2023-06-24 00:44 root/bin/proot
+
+
+$ find extracted -type f -exec file {} \;
+extracted/root/bin/proot: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /system/bin/linker64, for Android 21, built by NDK r23c (8568313), stripped
+extracted/root/bin/proot-userland: ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /system/bin/linker64, for Android 21, built by NDK r23c (8568313), stripped
+extracted/root/libexec/proot/loader32: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), statically linked, stripped
+extracted/root/libexec/proot/loader: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, stripped
+
+
+$ find extracted -name 'proot' -o -name '*loader*'
+extracted/root/bin/proot
+extracted/root/libexec/proot
+extracted/root/libexec/proot/loader32
+extracted/root/libexec/proot/loader
